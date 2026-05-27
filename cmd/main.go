@@ -1,22 +1,15 @@
 package main
 
 import (
-	"context"
 	"flag"
-	"fmt"
 	"log/slog"
 	"os"
-	"strconv"
 
-	proto "github.com/container-storage-interface/spec/lib/go/csi"
 	"google.golang.org/grpc"
 
 	"github.com/hetznercloud/csi-driver/internal/app"
 	"github.com/hetznercloud/csi-driver/internal/driver"
 	"github.com/hetznercloud/csi-driver/internal/metrics"
-	"github.com/hetznercloud/csi-driver/internal/utils"
-	"github.com/hetznercloud/csi-driver/internal/volsrv"
-	"github.com/hetznercloud/csi-driver/internal/volumes"
 	"github.com/hetznercloud/hcloud-go/v2/hcloud/metadata"
 )
 
@@ -83,87 +76,6 @@ func setup(
 	m *metrics.Metrics,
 	metadataClient *metadata.Client,
 ) error {
-	ctx := context.Background()
-	enableProvidedByTopology := app.GetEnableProvidedByTopology()
-
-	if !metadataClient.IsHcloudServerWithContext(ctx) {
-		logger.Warn("unable to connect to the metadata service")
-	}
-
-	if node {
-		location, err := app.GetServerLocation(ctx, logger, metadataClient, nil, false)
-		if err != nil {
-			return fmt.Errorf("could not determine default volume location: %w", err)
-		}
-
-		serverID, err := metadataClient.InstanceIDWithContext(ctx)
-		if err != nil {
-			return fmt.Errorf("failed to fetch server ID from metadata service: %w", err)
-		}
-
-		volumeMountService := volumes.NewLinuxMountService(logger.With("component", "linux-mount-service"))
-		volumeResizeService := volumes.NewLinuxResizeService(logger.With("component", "linux-resize-service"))
-		volumeStatsService := volumes.NewLinuxStatsService(logger.With("component", "linux-stats-service"))
-
-		nodeService := driver.NewNodeService(
-			logger.With("component", "driver-node-service"),
-			strconv.FormatInt(serverID, 10),
-			location,
-			enableProvidedByTopology,
-			volumeMountService,
-			volumeResizeService,
-			volumeStatsService,
-		)
-
-		proto.RegisterNodeServer(grpcServer, nodeService)
-	}
-
-	if controller {
-		hcloudClient, err := app.CreateHcloudClient(m.Registry(), logger)
-		if err != nil {
-			return fmt.Errorf("failed to initialize hcloud client: %w", err)
-		}
-
-		location, err := app.GetServerLocation(ctx, logger, metadataClient, hcloudClient, true)
-		if err != nil {
-			return fmt.Errorf("could not determine default volume location: %w", err)
-		}
-
-		logger.Info("resolved default volume location", "location", location)
-
-		extraVolumeLabels, err := utils.ConvertLabelsToMap(os.Getenv("HCLOUD_VOLUME_EXTRA_LABELS"))
-		if err != nil {
-			return fmt.Errorf("could not parse extra labels for volumes: %w", err)
-		}
-
-		volumeService := volumes.NewIdempotentService(
-			logger.With("component", "idempotent-volume-service"),
-			volsrv.NewVolumeService(
-				logger.With("component", "api-volume-service"),
-				hcloudClient,
-			),
-		)
-
-		controllerService := driver.NewControllerService(
-			logger.With("component", "driver-controller-service"),
-			volumeService,
-			location,
-			enableProvidedByTopology,
-			extraVolumeLabels,
-		)
-
-		proto.RegisterControllerServer(grpcServer, controllerService)
-	}
-
-	identityService := driver.NewIdentityService(
-		logger.With("component", "driver-identity-service"),
-	)
-
-	proto.RegisterIdentityServer(grpcServer, identityService)
-
-	m.InitializeMetrics(grpcServer)
-
-	identityService.SetReady(true)
-
+	_ = "STUB: not implemented"
 	return nil
 }

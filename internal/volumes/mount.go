@@ -1,15 +1,9 @@
 package volumes
 
 import (
-	"fmt"
 	"log/slog"
-	"os"
-	"path/filepath"
-	"strings"
 
-	"github.com/moby/buildkit/frontend/dockerfile/shell"
 	"k8s.io/mount-utils"
-	"k8s.io/utils/exec"
 )
 
 const (
@@ -43,136 +37,23 @@ type LinuxMountService struct {
 }
 
 func NewLinuxMountService(logger *slog.Logger) *LinuxMountService {
-	return &LinuxMountService{
-		logger: logger,
-		mounter: &mount.SafeFormatAndMount{
-			Interface: mount.New(""),
-			Exec:      exec.New(),
-		},
-		cryptSetup: NewCryptSetup(logger),
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (s *LinuxMountService) Publish(targetPath string, devicePath string, opts MountOpts) error {
-	isMountPoint, err := s.mounter.IsMountPoint(targetPath)
-	if err != nil {
-		if os.IsNotExist(err) {
-			isMountPoint = false
-		} else {
-			return err
-		}
-	}
-
-	if isMountPoint {
-		return nil
-	}
-
-	var mountOptions []string
-
-	targetPathPermissions := os.FileMode(0750)
-	if opts.BlockVolume {
-		mountOptions = append(mountOptions, "bind")
-		if err := os.MkdirAll(filepath.Dir(targetPath), targetPathPermissions); err != nil {
-			return err
-		}
-
-		mountFilePermissions := os.FileMode(0660)
-		mountFile, err := os.OpenFile(targetPath, os.O_CREATE, mountFilePermissions)
-		if err != nil {
-			return err
-		}
-		err = mountFile.Close()
-		if err != nil {
-			return err
-		}
-	} else {
-		if opts.FSType == "" {
-			// BlockVolume is created without file system, setting a default does not make sense
-			opts.FSType = DefaultFSType
-		}
-		if err := os.MkdirAll(targetPath, targetPathPermissions); err != nil {
-			return err
-		}
-	}
-
-	if opts.Readonly {
-		mountOptions = append(mountOptions, "ro")
-	}
-
-	if opts.EncryptionPassphrase != "" {
-		existingFSType, err := s.mounter.GetDiskFormat(devicePath)
-		if err != nil {
-			return fmt.Errorf("unable to detect existing disk format of %s: %w", devicePath, err)
-		}
-		luksDeviceName := GenerateLUKSDeviceName(devicePath)
-		if existingFSType == "" {
-			if opts.Readonly {
-				return fmt.Errorf("cannot publish unformatted disk %s in read-only mode", devicePath)
-			}
-			if err = s.cryptSetup.Format(devicePath, opts.EncryptionPassphrase); err != nil {
-				return err
-			}
-		} else if existingFSType != "crypto_LUKS" {
-			return fmt.Errorf("requested encrypted volume, but disk %s already is formatted with %s", devicePath, existingFSType)
-		}
-		if err := s.cryptSetup.Open(devicePath, luksDeviceName, opts.EncryptionPassphrase); err != nil {
-			return err
-		}
-		luksDevicePath := GenerateLUKSDevicePath(luksDeviceName)
-		devicePath = luksDevicePath
-	}
-
-	s.logger.Info(
-		"publishing volume",
-		"target-path", targetPath,
-		"device-path", devicePath,
-		"fs-type", opts.FSType,
-		"block-volume", opts.BlockVolume,
-		"readonly", opts.Readonly,
-		"mount-options", strings.Join(mountOptions, ", "),
-		"encrypted", opts.EncryptionPassphrase != "",
-	)
-
-	if opts.BlockVolume {
-		return s.mounter.MountSensitive(devicePath, targetPath, opts.FSType, mountOptions, opts.Additional)
-	}
-
-	formatOptions := make([]string, 0)
-
-	if opts.FsFormatOptions != "" {
-		lexer := shell.NewLex('\\')
-		formatOptions, err = lexer.ProcessWords(opts.FsFormatOptions, shell.EnvsFromSlice([]string{}))
-		if err != nil {
-			return err
-		}
-	} else if opts.FSType == "xfs" {
-		formatOptions = append(formatOptions, "-c", fmt.Sprintf("options=%s", XFSDefaultConfigPath))
-	}
-
-	return s.mounter.FormatAndMountSensitiveWithFormatOptions(devicePath, targetPath, opts.FSType, mountOptions, opts.Additional, formatOptions)
+	_ = "STUB: not implemented"
+	return nil
 }
 
+// BlockVolume is created without file system, setting a default does not make sense
+
 func (s *LinuxMountService) Unpublish(targetPath string) error {
-	devicePath, _, err := mount.GetDeviceNameFromMount(mount.New(""), targetPath)
-	if err != nil {
-		return fmt.Errorf("failed to determine mount path for %s: %w", targetPath, err)
-	}
-
-	s.logger.Info(
-		"unpublishing volume",
-		"target-path", targetPath,
-		"device-path", devicePath,
-	)
-
-	if err := mount.CleanupMountPoint(targetPath, s.mounter, true); err != nil {
-		return err
-	}
-
-	luksDeviceName := GenerateLUKSDeviceName(devicePath)
-
-	return s.cryptSetup.Close(luksDeviceName)
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (s *LinuxMountService) PathExists(path string) (bool, error) {
-	return mount.PathExists(path)
+	_ = "STUB: not implemented"
+	return false, nil
 }

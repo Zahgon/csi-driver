@@ -21,59 +21,43 @@ type VolumeService struct {
 }
 
 func (s *VolumeService) All(ctx context.Context) ([]*csi.Volume, error) {
-	if s.AllFunc == nil {
-		panic("not implemented")
-	}
-	return s.AllFunc(ctx)
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 func (s *VolumeService) Create(ctx context.Context, opts volumes.CreateOpts) (*csi.Volume, error) {
-	if s.CreateFunc == nil {
-		panic("not implemented")
-	}
-	return s.CreateFunc(ctx, opts)
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 func (s *VolumeService) GetByID(ctx context.Context, id int64) (*csi.Volume, error) {
-	if s.GetByIDFunc == nil {
-		panic("not implemented")
-	}
-	return s.GetByIDFunc(ctx, id)
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 func (s *VolumeService) GetByName(ctx context.Context, name string) (*csi.Volume, error) {
-	if s.GetByNameFunc == nil {
-		panic("not implemented")
-	}
-	return s.GetByNameFunc(ctx, name)
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 func (s *VolumeService) Delete(ctx context.Context, volume *csi.Volume) error {
-	if s.DeleteFunc == nil {
-		panic("not implemented")
-	}
-	return s.DeleteFunc(ctx, volume)
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (s *VolumeService) Attach(ctx context.Context, volume *csi.Volume, server *csi.Server) error {
-	if s.AttachFunc == nil {
-		panic("not implemented")
-	}
-	return s.AttachFunc(ctx, volume, server)
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (s *VolumeService) Detach(ctx context.Context, volume *csi.Volume, server *csi.Server) error {
-	if s.DetachFunc == nil {
-		panic("not implemented")
-	}
-	return s.DetachFunc(ctx, volume, server)
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (s *VolumeService) Resize(ctx context.Context, volume *csi.Volume, size int) error {
-	if s.ResizeFunc == nil {
-		panic("not implemented")
-	}
-	return s.ResizeFunc(ctx, volume, size)
+	_ = "STUB: not implemented"
+	return nil
 }
 
 type VolumeMountService struct {
@@ -83,24 +67,18 @@ type VolumeMountService struct {
 }
 
 func (s *VolumeMountService) Publish(targetPath string, devicePath string, opts volumes.MountOpts) error {
-	if s.PublishFunc == nil {
-		panic("not implemented")
-	}
-	return s.PublishFunc(targetPath, devicePath, opts)
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (s *VolumeMountService) Unpublish(targetPath string) error {
-	if s.UnpublishFunc == nil {
-		panic("not implemented")
-	}
-	return s.UnpublishFunc(targetPath)
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (s *VolumeMountService) PathExists(path string) (bool, error) {
-	if s.PathExistsFunc == nil {
-		panic("not implemented")
-	}
-	return s.PathExistsFunc(path)
+	_ = "STUB: not implemented"
+	return false, nil
 }
 
 type VolumeResizeService struct {
@@ -108,10 +86,8 @@ type VolumeResizeService struct {
 }
 
 func (s *VolumeResizeService) Resize(volumePath string) error {
-	if s.ResizeFunc == nil {
-		panic("not implemented")
-	}
-	return s.ResizeFunc(volumePath)
+	_ = "STUB: not implemented"
+	return nil
 }
 
 type VolumeStatsService struct {
@@ -120,15 +96,11 @@ type VolumeStatsService struct {
 }
 
 func (s *VolumeStatsService) ByteFilesystemStats(volumePath string) (totalBytes int64, availableBytes int64, usedBytes int64, err error) {
-	if s.ByteFilesystemStatsFunc == nil {
-		panic("not implemented")
-	}
-	return s.ByteFilesystemStatsFunc(volumePath)
+	_ = "STUB: not implemented"
+	return 0, 0, 0, nil
 }
 
 func (s *VolumeStatsService) INodeFilesystemStats(volumePath string) (total int64, used int64, free int64, err error) {
-	if s.INodeFilesystemStatsFunc == nil {
-		panic("not implemented")
-	}
-	return s.INodeFilesystemStatsFunc(volumePath)
+	_ = "STUB: not implemented"
+	return 0, 0, 0, nil
 }
